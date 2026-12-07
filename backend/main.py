@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 from fastapi import FastAPI, Depends, HTTPException
@@ -141,7 +141,7 @@ def create_decision(req: DecisionCreateReq, db: Session = Depends(get_db), curre
     db.commit()
     db.refresh(decision)
     log_audit(db, current_user.id, "CREATE_DECISION", "decision", decision.id, req.title)
-    return decision
+    return {"id": decision.id, "title": decision.title, "module_type": decision.module_type, "status": decision.status}
 
 @app.post("/decisions/{decision_id}/analyse")
 def analyse_decision(decision_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -151,7 +151,7 @@ def analyse_decision(decision_id: int, db: Session = Depends(get_db), current_us
     try:
         rec = run_decision_pipeline(db, decision)
         log_audit(db, current_user.id, "AI_ANALYSE", "decision", decision.id, f"Validation passed: {rec.validation_passed}")
-        return {"decision": decision, "recommendation": rec}
+        return {"decision_id": decision.id, "status": decision.status, "validation_passed": rec.validation_passed}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -177,7 +177,14 @@ def get_decision_detail(decision_id: int, db: Session = Depends(get_db), current
     if not decision:
         raise HTTPException(status_code=404, detail="Decision not found")
     return {
-        "decision": decision,
+        "decision": {
+            "id": decision.id,
+            "title": decision.title,
+            "module_type": decision.module_type,
+            "status": decision.status,
+            "input_payload": decision.input_payload,
+            "retrieved_evidence": decision.retrieved_evidence
+        },
         "recommendation": decision.recommendation,
         "human_review": decision.human_review
     }
@@ -222,7 +229,7 @@ def submit_human_review(decision_id: int, req: HumanReviewReq, db: Session = Dep
     db.add(review)
     db.commit()
     log_audit(db, current_user.id, f"HUMAN_{action}", "decision", decision.id, req.manager_comments)
-    return {"status": decision.status, "review": review}
+    return {"status": decision.status}
 
 @app.get("/analytics/overview")
 def analytics_overview(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
