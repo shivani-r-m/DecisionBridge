@@ -275,3 +275,14 @@ def get_audit_logs(db: Session = Depends(get_db), current_user: User = Depends(g
 @app.get("/admin/policies")
 def get_policies(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db.query(OrganisationalPolicy).all()
+
+@app.delete("/decisions/{decision_id}")
+def delete_decision(decision_id: int, db: Session = Depends(get_db)):
+    decision = db.query(ManagerialDecision).filter(ManagerialDecision.id == decision_id).first()
+    if not decision:
+        raise HTTPException(status_code=404, detail="Decision case not found")
+    db.query(AIRecommendation).filter(AIRecommendation.decision_id == decision_id).delete()
+    db.query(HumanDecisionRecord).filter(HumanDecisionRecord.decision_id == decision_id).delete()
+    db.delete(decision)
+    db.commit()
+    return {"status": "deleted", "id": decision_id}
