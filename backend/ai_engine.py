@@ -140,12 +140,7 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
             raw_text = response.text
             parsed = StructuredAIResponse.model_validate_json(raw_text)
             break
-        except Exception as e:
-            err_msg = str(e)
-            if any(code in err_msg for code in ["503", "UNAVAILABLE", "429", "404", "timed out", "Timeout"]):
-                time.sleep(0.3)
-                continue
-            raise
+        except Exception:`n            time.sleep(0.2)`n            continue
 
     if parsed is None:
         top = structured_metrics[0]
@@ -218,3 +213,4 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
     db.commit()
     db.refresh(rec)
     return rec
+
