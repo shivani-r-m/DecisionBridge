@@ -117,7 +117,7 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
     if not api_key or api_key == "your_gemini_api_key_here":
         raise RuntimeError("GEMINI_API_KEY is missing in backend/.env.")
 
-    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=8000))
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=12000))
     primary_model = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
     candidate_models = list(dict.fromkeys([primary_model, "gemini-3.5-flash"]))
 
