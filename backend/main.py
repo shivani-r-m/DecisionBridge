@@ -278,18 +278,17 @@ def get_policies(db: Session = Depends(get_db), current_user: User = Depends(get
 
 
 
+
 @app.delete("/decisions/{decision_id}")
 def delete_decision(decision_id: int, db: Session = Depends(get_db)):
     try:
-        base_obj = getattr(models, "Base", None) or globals().get("Base")
-        decision_cls = getattr(models, "ManagerialDecision", None) or globals().get("ManagerialDecision")
+        decision_cls = globals().get("ManagerialDecision")
         decision = db.query(decision_cls).filter(decision_cls.id == decision_id).first()
         if not decision:
             raise HTTPException(status_code=404, detail="Decision not found")
-        if base_obj is not None:
-            for tbl in reversed(base_obj.metadata.sorted_tables):
-                if tbl.name != decision.__tablename__ and "decision_id" in tbl.c:
-                    db.execute(tbl.delete().where(tbl.c.decision_id == decision_id))
+        for tbl in reversed(decision_cls.metadata.sorted_tables):
+            if tbl.name != decision.__tablename__ and "decision_id" in tbl.c:
+                db.execute(tbl.delete().where(tbl.c.decision_id == decision_id))
         db.delete(decision)
         db.commit()
         return {"status": "deleted", "id": decision_id}
