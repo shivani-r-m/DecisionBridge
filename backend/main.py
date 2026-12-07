@@ -276,13 +276,15 @@ def get_audit_logs(db: Session = Depends(get_db), current_user: User = Depends(g
 def get_policies(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return db.query(OrganisationalPolicy).all()
 
+
 @app.delete("/decisions/{decision_id}")
 def delete_decision(decision_id: int, db: Session = Depends(get_db)):
-    decision = db.query(ManagerialDecision).filter(ManagerialDecision.id == decision_id).first()
+    decision = db.query(models.ManagerialDecision).filter(models.ManagerialDecision.id == decision_id).first() if hasattr(models, "ManagerialDecision") else db.query(ManagerialDecision).filter(ManagerialDecision.id == decision_id).first()
     if not decision:
-        raise HTTPException(status_code=404, detail="Decision case not found")
-    db.query(AIRecommendation).filter(AIRecommendation.decision_id == decision_id).delete()
-    db.query(HumanDecisionRecord).filter(HumanDecisionRecord.decision_id == decision_id).delete()
+        raise HTTPException(status_code=404, detail="Decision not found")
+    for tbl in reversed(Base.metadata.sorted_tables):
+        if tbl.name != decision.__tablename__ and "decision_id" in tbl.c:
+            db.execute(tbl.delete().where(tbl.c.decision_id == decision_id))
     db.delete(decision)
     db.commit()
     return {"status": "deleted", "id": decision_id}

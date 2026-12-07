@@ -421,7 +421,7 @@ export default function App() {
                             className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-semibold text-xs"
                           >
                             Review <ChevronRight className="w-4 h-4" />
-                          </button> <button onClick={async (e) => { e.stopPropagation(); if (!window.confirm(`Delete "${d.title}"?`)) return; await fetch(`http://127.0.0.1:8000/decisions/${d.id}`, { method: "DELETE" }); setDecisions((prev) => prev.filter((item) => item.id !== d.id)); }} className="ml-3 text-xs font-semibold text-rose-600 hover:text-rose-800">Delete</button>
+                          </button> <button onClick={async (e) => { e.stopPropagation(); try { await api.delete(`/decisions/${d.id}`); setDecisions((prev) => prev.filter((item) => item.id !== d.id)); } catch (err: any) { alert(err?.response?.data?.detail || "Delete failed"); } }} className="ml-3 text-xs font-semibold text-rose-600 hover:text-rose-800">Delete</button>
                         </td>
                       </tr>
                     ))}
@@ -944,6 +944,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
