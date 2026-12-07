@@ -159,7 +159,7 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
                 f"Policy Constraint Alert: {emp.emp_code} is at {emp.current_workload_pct}% workload (limit: {max_workload}%)."
             )
 
-    cited_codes = set(re.findall(r"EMP-\d+", response.text))
+    cited_codes = set(re.findall(r"EMP-\d+", raw_text))
     unknown_codes = cited_codes - valid_codes
     if unknown_codes:
         validation_passed = False
@@ -195,3 +195,4 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
     db.commit()
     db.refresh(rec)
     return rec
+
