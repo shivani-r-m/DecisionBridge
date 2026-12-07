@@ -548,6 +548,29 @@ export default function App() {
               </button>
             </div>
 
+                        {!selectedDetail.recommendation && (
+              <div className="bg-white p-8 rounded-xl border border-slate-200 text-center space-y-4">
+                <p className="text-sm text-slate-600">This decision case is still in <strong>draft</strong> status and does not have an AI recommendation yet.</p>
+                <button
+                  onClick={async () => {
+                    setIsAnalysing(true);
+                    try {
+                      await api.post(`/decisions/${selectedDetail.decision.id}/analyse`);
+                      await openDecisionDetail(selectedDetail.decision.id);
+                      await refreshAll();
+                    } catch (err: any) {
+                      alert(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : JSON.stringify(err.response?.data || err.message));
+                    } finally {
+                      setIsAnalysing(false);
+                    }
+                  }}
+                  disabled={isAnalysing}
+                  className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg"
+                >
+                  {isAnalysing ? 'Running 5-Stage AI Pipeline...' : 'Run AI Analysis Now'}
+                </button>
+              </div>
+            )}
             {selectedDetail.recommendation && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-5">
@@ -921,3 +944,4 @@ export default function App() {
     </div>
   );
 }
+
