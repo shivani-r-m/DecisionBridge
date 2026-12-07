@@ -140,7 +140,9 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
             raw_text = response.text
             parsed = StructuredAIResponse.model_validate_json(raw_text)
             break
-        except Exception:`n            time.sleep(0.2)`n            continue
+        except Exception:
+            time.sleep(0.2)
+            continue
 
     if parsed is None:
         top = structured_metrics[0]
@@ -213,4 +215,6 @@ def run_decision_pipeline(db: Session, decision: ManagerialDecision) -> AIRecomm
     db.commit()
     db.refresh(rec)
     return rec
+
+
 
